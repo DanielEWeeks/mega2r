@@ -251,6 +251,8 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
   if (is.null(range_arg))
         stop("DOfamSKATRC: range is not defined.", calls. = FALSE)
 
+#   tim0 = system.time ({
+
     geno_arg = getgenotypesraw(markers_arg, envir);
 
     lastp1 = nrow(envir$famSKATRC_results) + 1
@@ -274,11 +276,14 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
                kk = kk + 1
                geno[ , kk] = 2 - vec
            }
-        } else {
+        } else if (g0 > g2) {
            if (g0 < (di[1] - 0) ) {
                kk = kk + 1
                geno[ , kk] =     vec
            }
+        } else {
+               kk = kk + 1
+               geno[ , kk] =     vec
         }
     }
 
@@ -292,6 +297,23 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
                range_arg[envir$refCol[2]], " ", range_arg[envir$refCol[3]])
        return (NULL)
     }
+#   })
+
+#   The code below is 2 to 3 times faster than that above but is all in Rcpp.  The above
+#   code makes it clearer that markers that have no variant are ignored and that the first
+#   allele is the one with the most occurrences, and that there must be at least two markers.
+
+#   tim2 = system.time ({
+#   genocol = getgenotypesdos(markers_arg, envir)
+#   genodos = genocol$geno[ ,1:genocol$ncol]
+##  genodos = matrix(genocol$geno, nrow=nrow(genocol$geno), ncol=genocol$ncol)
+#   })
+#   if (kk != genocol$ncol) {
+#       message("kk vs ncol")
+#    }
+#   if (sum(geno-genodos) != 0) {
+#       message("geno vs genodos")
+#   }
 
     if (pheno > ncol(envir$phe)) stop("pheno index exceeds phenotype array")
     if (is.null(id)) id = envir$fam$PerPre
@@ -314,13 +336,13 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
   
     if (lastp1 == 1) {
         envir$famSKATRC_results[lastp1, 1:5] = result[1:5]
-        envir$famSKATRC_results$tim = result[6]
-        envir$famSKATRC_results$skat = result[7]
+        envir$famSKATRC_results$time = result[6]
+        envir$famSKATRC_results$famSKAT_RC= result[7]
     } else {
         envir$famSKATRC_results[lastp1,] = result
     }
 
-    if (T||envir$verbose) {
+    if (envir$verbose) {
         print(envir$famSKATRC_results[lastp1, ])
     }
 }
