@@ -851,7 +851,7 @@ Rcpp::List
         zero[i] = 0;
         if ((sum[0] == genotype_sample_size) || (sum[2] == genotype_sample_size))
             continue;
-        zero[i] = ii;
+        zero[i] = ii+1;
 
         if (sum[0] < sum[2]) {
             for (int j = 0; j < genotype_sample_size; j++) {
@@ -946,7 +946,7 @@ Rcpp::List
         zero[i] = 0;
         if ((sum[0] == genotype_sample_size) || (sum[2] == genotype_sample_size))
             continue;
-        zero[i] = ii;
+        zero[i] = ii+1;
 
         if (sum[0] < sum[2]) {
             for (int j = 0; j < genotype_sample_size; j++) {
