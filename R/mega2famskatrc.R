@@ -334,14 +334,12 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
     start <- range_arg[,envir$refCol[2]]
     end   <- range_arg[,envir$refCol[3]]
 
-    result = list(chr=chr, gene=gene, nvariants=nsnps, start=start, end=end,
-                  tim=list(tim), skat=list(skat))
+    result = c(list(), chr=chr, gene=gene, nvariants=nsnps, start=start, end=end,
+               tim, famSKATRC=skat)
   
     if (lastp1 == 1) {
-        envir$famSKATRC_results[lastp1, 1:5] = result[1:5]
-        envir$famSKATRC_results$time = result[6]
-        envir$famSKATRC_results$famSKAT_RC= result[7]
-    } else {
+        envir$famSKATRC_results = do.call(data.frame, c(result, stringsAsFactors = FALSE))
+      } else {
         envir$famSKATRC_results[lastp1,] = result
     }
 
