@@ -86,7 +86,10 @@ init_famSKATRC = function (db = NULL, verbose = FALSE) {
     envir$mt1 = c(0x10001, 0x10002, 0x20001, 0x20002, 0)
     envir$mt2 = c(      0,       1,       1,       2, 0)
 
-    envir$KIN = kinship(fam$PerPre, fam$Father, fam$Mother)
+    sample = nrow(fam)
+#   envir$KIN = kinship(fam$PerPre, fam$Father, fam$Mother)
+    envir$KIN = kinship(1:sample, match(fam$Father, fam$PerPre, nomatch=0),
+                                  match(fam$Mother, fam$PerPre, nomatch=0))
     envir$wuweights_r = function(maf) {ifelse(maf > 0, dbeta(maf, 1, 25), 0) }
     envir$wuweights_c = function(maf) {ifelse(maf > 0, dbeta(maf, 0.5, 0.5), 0) }
     return (envir)
@@ -316,7 +319,7 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
 #   }
 
     if (pheno > ncol(envir$phe)) stop("pheno index exceeds phenotype array")
-    if (is.null(id)) id = envir$fam$PerPre
+    if (is.null(id)) id = 1:length(envir$fam$PerPre)
     if (is.null(sqrtweights_c)) sqrtweights_c = envir$wuweights_c
     if (is.null(sqrtweights_r)) sqrtweights_r = envir$wuweights_r
     argn = list(PHENO=envir$phe[,pheno], genotypes=geno, id=id, fullkins=envir$KIN, 
