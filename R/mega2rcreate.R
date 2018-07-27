@@ -262,12 +262,14 @@ mk_unified_genotype_table = function(envir) {
 #'
 #' @usage
 #' dbmega2_import(dbname,
-#'                bpPosMap = 1,
+#'                bpPosMap = NULL,
 #'                verbose = FALSE)
 #'
 #' @param dbname file path to SQLite database.
 #'
-#' @param bpPosMap index that specifies which map in the map_table should be used for marker chromosome/position.
+#' @param bpPosMap index that specifies which map in the map_table should be used for
+#'  marker chromosome/position.  If it is NULL, the internal variable
+#'  \emph{base_pair_position_index} is used instead.
 #'  \code{showMapNames()} shows the association between map name and map number.
 #'
 #' @param verbose print out statistics on the name/size of each table read and show column headers.
@@ -286,7 +288,7 @@ mk_unified_genotype_table = function(envir) {
 #' ENV = dbmega2_import(db)
 #
 dbmega2_import = function(dbname,
-                          bpPosMap = 1,
+                          bpPosMap = NULL,
                           verbose = FALSE) {
     con = tryCatch(dbConnect(RSQLite::SQLite(), dbname = dbname, flags = SQLITE_RO),
                    error = function(xx) { stop("DB open failed: ", dbname, call. = FALSE) })
@@ -357,6 +359,13 @@ dbmega2_import = function(dbname,
              envir$MARKER_SCHEME, ")", call. = FALSE)
     }
 
+    if (is.null(bpPosMap)) {
+        bpPosMap = envir$int_table[envir$int_table$key == 'base_pair_position_index', 3]
+        if (bpPosMap < 0) {
+            message("NOTE: BAD base pair map; trying map 0 ");
+            bpPosMap = 0
+        }
+    }
     mk_unified_genotype_table(envir)
     mk_markers_with_skip(bpPosMap, envir)
     if (envir$MARKER_SCHEME == 2) {

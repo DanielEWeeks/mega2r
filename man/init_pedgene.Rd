@@ -4,13 +4,16 @@
 \alias{init_pedgene}
 \title{load Mega2 SQLite database and perform initialization for pedgene usage}
 \usage{
-init_pedgene(db = NULL, verbose = FALSE)
+init_pedgene(db = NULL, verbose = FALSE, ...)
 }
 \arguments{
 \item{db}{specifies the path of a \bold{Mega2} SQLite database containing study data.}
 
 \item{verbose}{TRUE indicates that diagnostic printouts should be enabled.
 This value is saved in the returned environment.}
+
+\item{...}{fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
+base pairs, if the default is not desired.}
 }
 \value{
 "environment" containing data frames from an SQLite database and some computed values.

@@ -40,6 +40,9 @@
 #' @param verbose TRUE indicates that diagnostic printouts should be enabled.
 #'  This value is saved in the returned environment.
 #'
+#' @param ... fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
+#'  base pairs, if the default is not desired.
+#'
 #' @return "environment" containing data frames from an SQLite database and some computed values.
 #'
 #' @importFrom utils read.table write.table
@@ -59,12 +62,12 @@
 #' ENV = init_pedgene(db)
 #' ls(ENV)
 #'
-init_pedgene = function (db = NULL, verbose = FALSE) {
+init_pedgene = function (db = NULL, verbose = FALSE, ...) {
 
     if (is.null(db))
         stop("You must specify a database argument!\n", call. = FALSE)
 
-    envir = dbmega2_import(db, verbose = verbose)
+    envir = dbmega2_import(db, verbose = verbose, ...)
 
     fam = mkfam(envir = envir)
 #   fam = fam[fam$trait != 0, ]  # b,c vs a

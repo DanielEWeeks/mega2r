@@ -43,6 +43,9 @@
 #' @param allMarkers TRUE means use all markers in a given transcript even if there is no
 #'  variation.  FALSE means ignore markers that show no variation; this is the default.
 #'
+#' @param ... fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
+#'  base pairs, if the default is not desired.
+#'
 #' @return "environment" containing data frames from an SQLite database and some computed values.
 #'
 #' @export
@@ -61,12 +64,12 @@
 #' ENV = init_SKAT(db, verbose = FALSE, allMarkers = FALSE)
 #' ls(ENV)
 #'
-init_SKAT = function (db = NULL, verbose = FALSE, allMarkers = FALSE) {
+init_SKAT = function (db = NULL, verbose = FALSE, allMarkers = FALSE, ...) {
 
     if (is.null(db))
         stop("You must specify a database argument!\n", call. = FALSE)
 
-    envir = dbmega2_import(db, verbose = verbose)
+    envir = dbmega2_import(db, verbose = verbose, ...)
 
     fam = mkfam(envir = envir)
     fam = fam[fam$trait != 0, ]

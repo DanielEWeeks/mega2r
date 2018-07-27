@@ -44,6 +44,9 @@
 #' @param verbose TRUE indicates that diagnostic printouts should be enabled.
 #'  This value is saved in the returned environment.
 #'
+#' @param ... fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
+#'  base pairs, if the default is not desired.
+#'
 #' @return "environment" containing data frames from an SQLite database and some computed values.
 #'
 #' @importFrom kinship2 kinship
@@ -64,12 +67,12 @@
 #' ENV = init_famSKATRC(db, verbose = FALSE)
 #' ls(ENV)
 #'
-init_famSKATRC = function (db = NULL, verbose = FALSE) {
+init_famSKATRC = function (db = NULL, verbose = FALSE, ...) {
 # id, fullkins, acc
     if (is.null(db))
         stop("You must specify a database argument!\n", call. = FALSE)
 
-    envir = dbmega2_import(db, verbose = verbose)
+    envir = dbmega2_import(db, verbose = verbose, ...)
 
     fam = mkfam(envir = envir)
     setfam(fam, envir = envir)  # also updates unified_genotype_table

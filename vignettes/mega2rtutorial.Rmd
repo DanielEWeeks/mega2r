@@ -1177,7 +1177,213 @@ print(ENV$SKAT_results)
 ```
 
 
-# 8 Outputting Mega2R data to VCF format
+# 8 Using Mega2R to carry out automated gene-based association tests using 'famSKAT_RC'
+
+Mega2R provides functions to run the 'famSKAT_RC' package to carry
+out gene-based association tests using a kernel regression framework while
+looping over selected marker subsets.
+
+The 'famSKATRC' package implements methods for carrying out gene-based association tests; 
+it is available on CRAN as (https://CRAN.R-project.org/package=famSKATRC).
+It was written by Mohamad Saad1 and Ellen M. Wijsman1
+[Mohamad Saad1 and Ellen M. Wijsman1,
+Combining family- and population-based imputation data for association analysis of rare and common variants in large pedigrees.
+Genet Epidemiol. 2014 Nov; 38(7): 579–590., doi:  10.1002/gepi.21844
+]
+
+## 8.1 Loading a Mega2 database
+
+The `init_SKAT` function is used to read the Mega2 database and initialize processing.
+This function calls the utility function, `dbmega2_import`, to read the database.
+Then it creates, edits, and rewrites the family data, storing it in the data frame, `fam`. 
+(`fam` contains data merged from the `pedigree_table`, `person_table` and
+`phenotype_table`.)
+`init_SKAT` purges persons from the `fam` data frame with unknown case/control
+status. `setfam` sets `fam` in the environment and insures that
+filtering is done to the phenotype_table and the genotype_table
+so they all have the same person_link key.
+Next, `init_SKAT` decodes the phenotype_table into a simple data frame, `phe`.
+You will definitely want to examine `ENV`$`phe` to choose which phenotype to use
+for the case/control.
+In addition, `init_SKAT` calculates
+some values that will be used repeatedly and stores them in the environment that is returned.
+Finally, `init_SKAT` stores the argument `allMarkers` which tells later processing to ignore
+markers that show no variation (if FALSE).
+
+```{r init_famSKAT,message=FALSE}
+# Before issuing the next command, make sure you have issued
+# this command `dump_mega2rtutorial_data()` first
+# as instructed in the "Tutorial Data' section above.
+db = file.path(where_mega2rtutorial_data(), "seqsimr.db")
+ENV = init_SKAT(db, verbose = F, allMarkers = F)
+```
+
+You can run the command with verbose equals TRUE to see details of the database as it is loaded:
+
+```{r init_famSKAT2,eval=FALSE}
+# Before issuing the next command, make sure you have issued
+# this command `dump_mega2rtutorial_data()` first
+# as instructed in the "Tutorial Data' section above.
+db = file.path(where_mega2rtutorial_data(), "seqsimr.db")
+ENV = init_SKAT(db, verbose = T, allMarkers = F)
+```
+
+## 8.2 Gene Ranges reminder
+
+Mega2R also has an internal default list of the chromosome and base pair
+ranges for many gene transcripts.  These transcripts come from
+the UCSC Genome Browser reference assembly GRCH37.  The list was
+further modified to eliminate multiple records from the same gene with
+the exact same transcript start and transcript end.  The list contains
+about 29,000 records.  You may load your own range set instead of the default.
+Create a data frame that contains at least a name "observation", a chromosome
+"observation", a start position "observation" and an end position "observation".
+And create an integer vector that contains the column numbers of the chromosome
+"observation", the start position "observation" and the end position "observation".
+These two become the arguments to the `setRanges` function, viz.
+
+```
+setRanges(Ranges, Columns)
+```
+
+## 8.3 Gene transcripts reminder
+
+Gene transcripts are defined according to a Bioconductor database containing the boundaries of the gene transcripts
+or defined by an internal table, `refRanges`, with the boundaries.
+The gene transcripts require two Bioconductor Annotations databases to be installed.
+The first line (below) loads the Bioconductor loader and the next
+two lines install two annotation databases. One annotation database provides the gene transcript
+locations and the other maps gene names to entrez gene IDs. (Note: You
+may choose a different transcript database from Bioconductor or
+construct one of your own.) Please type in R:
+
+```
+source("https://bioconductor.org/biocLite.R")
+
+biocLite("TxDb.Hsapiens.UCSC.hg19.knownGene") 
+biocLite("org.Hs.eg.db")
+```
+The above step is run once.
+
+By default, Mega2R presumes that the databases, "TxDb.Hsapiens.UCSC.hg19.knownGene" and "org.Hs.eg.db" are 
+selected.  Otherwise you must make your choices known to Mega2 via the command:
+
+```
+setAnnotations(txdb, entrezGene)
+```
+where `txdb` is the name of Bioconductor transcription database, and `entrezGene` is the name of Bioconductor mapping of gene name or gene alias to entrez gene id.
+
+Note that, in this case, if `init_SKAT` has been run as indicated above, then it loaded both a `txdb` and a `entrezGene` into the `ENV` environment.  While these are already the set annotations, we could explicitly set them via this command:
+
+```
+setAnnotations(ENV$txdb, ENV$entrezGene)
+```
+
+## 8.4 Running Mega2SKAT on ranges
+
+You should be familiar with the SKAT functions of the SKAT package before you read this section.
+The function, `Mega2SKAT`, is Mega2R's interface to SKAT, both to `SKAT_Null_Model` and
+`SKAT`.  Its signature is:
+
+```
+Mega2SKAT = function (f, ty, gs = 1:100, skat = SKAT::SKAT, envir = ENV, ...) { }
+```
+
+The `gs` argument indicates how many default range elements should be processed and the `envir`
+argument specifies the environment that contains all the Mega2R data frames.
+
+Most of the time, before you call `SKAT`, you need to call `SKAT_Null_Model` with a formula
+and an indicator for the type of the phenotype.  `Mega2SKAT` will take its first two arguments,
+a formula and a type (string) and call `SKAT_Null_Model` with this information, viz.
+```
+SKAT_Null_Model(f, out_type = ty)
+```
+and store the results (in obj in the environment).
+
+If the formula, `f`, is NULL, Mega2SKAT will not call `SKAT_Null_Model` and you must do the 
+equivalent before calling `Mega2SKAT`.  Store the result object in ENV$obj.
+There are several reasons a custom call to the build
+the model could be necessary.  You might want to use `SKAT_Null_Model` but provided additional 
+arguments viz. data, Adjustment, n.Resampling, type.Resampling.  Alternatively, you might
+need to use a different model viz. SKAT_NULL_emmaX, SKAT_Null_Model_ChrX.
+
+The `skat` argument specifies the name of the SKAT package function to use; this is 
+usually SKAT::SKAT, but could be SKAT::SKATBinary, SKAT::SKAT_CommonRare, etc.
+Any additional, arguments needed for the "skat" functions are provided to the `Mega2SKAT`
+function and will be passed to the eventual call.  All the "skat" functions are called with
+a genotype matrix for the markers, the object representing the Null Model and the additional arguments.
+
+The Mega2R loop engine, iterates through each range and determines the
+set of markers contained.  If there are no markers in a range, the
+genotype matrix is empty and Mega2SKAT will issue a warning.  If a
+marker has no variation, Mega2SKAT will omit it, if the variable
+allMarkers is FALSE.  Mega2SKAT will include it, if allMarkers is
+TRUE, but SKAT will more than likely issue a warning.  The Mega2SKAT
+function also defines a callback function that converts the raw genotype
+information 0x10001, 0x10002 (or 0x20001) and 0x20002 to 0, 1, and 2 with the
+major allele (flipped if necessary to be) 0 and then calls the
+specified "skat" function with the required arguments.  Finally, the
+callback function stores the results.
+
+By default, the function `Mega2SKAT` examines the first 100 transcripts and prints the results.
+Note: `verbose` is FALSE to eliminate the (excessive) diagnostics.
+A typical invocation of `Mega2SKAT` could be:
+
+```{r, FnToRangesfamSKAT,eval=TRUE}
+ENV$verbose = FALSE
+ENV$SKAT_results = ENV$SKAT_results[0, ]
+Mega2SKAT(ENV$phe[, 3] - 1 ~ 1, "D", kernel = "linear.weighted", weights.beta=c(0.5,0.5))
+```
+
+These data are saved in the data frame, `SKAT_results`, in the environment.
+Note: The results are always appended to the data frame.  You should truncate it
+when necessary.
+
+```{r, FnToRangesfama,eval=TRUE}
+print(ENV$SKAT_results)
+```
+
+
+```{r, FnToRange2fams,eval=FALSE}
+# we will skip this line for the Vignette document production because it takes too long
+ENV$verbose = FALSE
+ENV$SKAT_results = ENV$SKAT_results[0, ]
+Mega2SKAT(ENV$phe[, 3] - 1 ~ 1, "D", kernel = "linear.weighted", weights.beta=c(0.5,0.5), gs=1:nrow(ENV$refRanges))
+print(ENV$SKAT_results)
+```
+
+## 8.5 Running Mega2SKAT on genes
+
+Let us run the Mega2SKAT function for a few genes:
+
+```{r,FnToGenesfamSKAT,eval=TRUE}
+ENV$SKAT_results = ENV$SKAT_results[0, ]
+Mega2SKAT(ENV$phe[, 3] - 1 ~ 1, "D", kernel = "linear.weighted", weights.beta=c(0.5,0.5), genes = c('DISP1', 'AK5', 'KIF26B', 'ST7L'), envir = ENV)
+```
+
+```{r, FnToGenesfama,eval=TRUE}
+print(ENV$SKAT_results)
+```
+
+Note: we set verbose to FALSE otherwise there will be a large number of print outs indicating no markers are in the range.  (Recall the samples come
+from part of chromosome one, whereas the ranges cover the whole genome.)
+If you are adventurous you can look at all the transcripts:
+
+```{r,FnToGene2fams,eval=TRUE}
+ENV$verbose = FALSE
+ENV$SKAT_results = ENV$SKAT_results[0, ]
+Mega2SKAT(ENV$phe[, 3] - 1 ~ 1, "D", kernel = "linear.weighted", weights.beta=c(0.5,0.5), genes = '*', envir = ENV)
+```
+
+Note: The default behavior of `Mega2SKAT` is to append any new results to the end of the
+`ENV$SKAT_results` data frame.
+
+```{r, FnToGene2fama,eval=TRUE}
+print(ENV$SKAT_results)
+```
+
+
+# 9 Outputting Mega2R data to VCF format
 
 The `Mega2VCF` function can output subsets of the Mega2R database as a VCF file, accompanied by
 related files (for phenotype and family data).
@@ -1189,7 +1395,7 @@ was originally defined by the 1000 Genomes Project
 
 The current version of data format can be found at (http://samtools.github.io/hts-specs/).
 
-## 8.1 Writing a VCF File using Mega2R
+## 9.1 Writing a VCF File using Mega2R
 
 First, create the directory "vcfr",
 so we can keep all the generated data in one place.
@@ -1243,7 +1449,7 @@ list.files(vcfdir)
 You can read the code to see how these files are created from the data frames.
 It is worth noting that the internal logic does not create a genotype matrix for all the requested markers at once, but rather works on a block of markers at a time, limiting the amount of memory required. The code also illustrates how to extract the phenotype values from the phenotype raw vectors.
 
-# 9 Converting Mega2R data to GenABEL format
+# 10 Converting Mega2R data to GenABEL format
 
 Mega2R provides support for converting the
 data frames into 'GenABEL' format (e.g. as gwaa.data-class objects) using the functions of GenABEL.
@@ -1260,7 +1466,7 @@ The reference for GenABEL is
 
 
 
-## 9.1 Creating a GenABEL gwaa.data-class object using Mega2R
+## 10.1 Creating a GenABEL gwaa.data-class object using Mega2R
 
 
 There are several data formats that Mega2 can read and transform
@@ -1378,7 +1584,7 @@ str(seqsimgwaa)
 ##   .. .. .. .. ..@ .Data: raw [1:345, 1:1000] 59 55 55 55 ...
 ```
 
-# 10 Converting Mega2R data to GDS (CoreArray) format
+# 11 Converting Mega2R data to GDS (CoreArray) format
 
 CoreArray Genetic Data Structure (GDS)^[Zheng, Xiuwen, David Levine, Jess Shen, Stephanie M. Gogarten, Cathy Laurie, and Bruce S. Weir. 2012. “A High-Performance Computing Toolset for Relatedness and Principal Component Analysis of Snp Data.” Bioinformatics (Oxford, England) 28 (24):3326–8. https://doi.org/10.1093/bioinformatics/bts606.]
 is a C++ package available from SourceForge^[http://sourceforge.net] as http://corearray.sourceforge.net.
@@ -1410,7 +1616,7 @@ Note: Since the packages used here are sourced from Bioconductor, installation i
 ```
 After the installation is performed, you may use the 'library()' function to add the code to your R workspace.
 
-## 10.1 CoreArray features vs Mega2R database features 
+## 11.1 CoreArray features vs Mega2R database features 
 
 There are two important issues that are necessary to understand when converting a Mega2R database to CoreArray
 format.  First, because of the design of CoreArray it is easier (and probably more efficient) to add sucessive new
@@ -1427,7 +1633,7 @@ not handle either of these options. (Actually, Mega2R does fine with multi-allel
 supported by Mega2gdsfmt.)  Mega2R will always present the heterozygous genotype value as Ref Allele, then
 Alt allele.  The SNPArray format, like Mega2R, does not support haplotypes or multi-alleleic markers.
 
-## 10.2 Creating a GDS file using Mega2R
+## 11.2 Creating a GDS file using Mega2R
 
 The Mega2R function, `Mega2gdsfmt()`, creates a '.gds' file from the Mega2R database; it is called as shown below
 ```
@@ -1467,7 +1673,7 @@ Below, we assume that a Mega2 database was stored in
 the environment, `ENV`. If this is not the case, supply the
 named argument, `envir`, wherever `ENV` is used.
 
-### 10.2.1 Creating the GDS file in SeqArray gdsfmt format
+### 11.2.1 Creating the GDS file in SeqArray gdsfmt format
 Type:
 
 ```{r mega2gdsfx1}
@@ -1492,7 +1698,7 @@ The created gds file with its variable heirarchy values is listed below:
 print(gdsn)
 closefn.gds(gdsn)
 ```
-### 10.2.2 Creating the SNPRelate file in SNPArray gdsfmt format
+### 11.2.2 Creating the SNPRelate file in SNPArray gdsfmt format
 Type:
 
 ```{r mega2gdsfx2,message=FALSE,warning=FALSE}
@@ -1525,14 +1731,14 @@ the SNPRelate library has functions that perform: LD-based pruning, PCA, and rel
 by IBD.  The SeqArray format file has functions that perform: missing rates for variants,
 missing rates for samples, allele frequencies as well as PCA and inbreeding coefficients.
 
-# 11 Regression testing
+# 12 Regression testing
 
 To verify that the functions described above have worked correctly,
 we can compare their output files to those created by Mega2, itself, to
 verify that they are identical, as expected. This type of testing is
 known as regression testing.
 
-## 11.1 VCF regression
+## 12.1 VCF regression
 
 If you have a executable copy of Mega2, you can run the code below using
 the MEGA2.BATCH.vcf file and provided example database.
@@ -1701,7 +1907,7 @@ The *diff* should show:
 ## Files vcf/vcf.01.vcf and vcfr/vcf.01.vcf are identical
 ```
 
-## 11.2 GenABEL regression
+## 12.2 GenABEL regression
 
 This test is a bit more complicated.
 We intend to verify that the object generated 
@@ -2192,7 +2398,7 @@ such rearrangement.  Because **gtdata\@coding** and **gtdata\@gtps**
 compare the encoded allele pairs and corresponding encoded genotypes,
 they sometimes differ.
 
-## 11.3 SeqArray regression
+## 12.3 SeqArray regression
 
 Rather than spell out all the details, this time we will only sketch how to match the 
 SeqArray/SNPArray files calculated by R library APIs and converted from a Mega2R
@@ -2227,7 +2433,7 @@ Further, a similar test can be applied to the
 gds variables of a SeqArray, using the SeqArray variable hierarchy rather than those of the SNPArray.
 
 
-# 12 Next steps
+# 13 Next steps
 
 If you are left with questions as to how you can use Mega2R for your own research, you can:
 
@@ -2243,9 +2449,9 @@ document by providing implementation details.
 clean_mega2rtutorial_data()
 ```
 
-# 13 Acknowlegements
+# 14 Acknowlegements
 
 The Mega2 C++ program and this Mega2R R package are both open source and are freely available, along with extensive documentation, from our https://watson.hgen.pitt.edu/register web site. This work was supported by NIH grant R01 GM076667 (PI: Weeks). 
 
 
-# 14 References
+# 15 References
