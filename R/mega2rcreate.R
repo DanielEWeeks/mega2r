@@ -555,6 +555,9 @@ resetMega2ENV = function () {
 
     envir$positionVsName = FALSE
 
+    envir$dosageRaw = c(0x10001, 0x10002, 0x20001, 0x20002, 0)
+    envir$dosage    = c(      0,       1,       1,       2, 0)
+
     return (envir)
 }
 
@@ -980,5 +983,85 @@ getgenotypesdos = function(markers_arg, envir = ENV) {
                           envir$PhenoCnt)
     }
 }
+
+#' computeDosage function
+#'
+#' @description
+#'  Convert the genotypesraw() allele patterns of 0x10001, 0x10002 (or 0x20001), 0x20002, 0
+#"  from the genotype matrix
+#'  to the numbers 0, 1, 2, 9 for each marker. (Reverse, the order iff allele "1" has the
+#'  minor allele frequency.)  
+#'
+#' @param markers_arg a data.frame with the following 5 observations:
+#' \describe{
+#' \item{locus_link}{is the ordinal ranking of this marker among all loci}
+#' \item{locus_link_fill}{is the position of corresponding genotype data in the
+#' \emph{unified_genotype_table}}
+#' \item{MarkerName}{is the text name of the marker}
+#' \item{chromosome}{is the integer chromosome number}
+#' \item{position}{is the integer base pair position of marker}
+#' }
+#'
+#' @param range_arg one row of a ranges_arg.  The latter is a data frame of at least three
+#'  integer columns.  The columns indicate a range:
+#'  a chromosome number, a start base pair value, and an end base pair value.
+#'
+#' @param envir 'environment' containing SQLite database and other globals especially the
+#'  phenotype_table, \code{phe}.
+#'
+#' @return a matrix of samples X markers for all the markers that have nonzero changes.
+#'
+#' @export
+#'
+#' @seealso \code{\link{DOfamSKATRC}}
+#'
+#' @examples
+#' db = system.file("exdata", "seqsimm.db", package="Mega2R")
+#' ENV = init_famSKATRC(db, verbose = TRUE)
+#' dimDosage = function(m, r, e) {print(dim(computeDosage(m, r, e)))}
+#' applyFnToRanges(dimDosage, ENV$refRanges[50:60, ], ENV$refIndices, envir=ENV)
+#' # This will use return dosage matrices for the markers in the ranges 50 - 60,
+#' # but is basically ignores the results.
+#'
+#
+computeDosage = function (markers_arg, range_arg, envir) {
+
+#   tim0 = system.time ({
+
+    geno_arg = getgenotypesraw(markers_arg, envir);
+
+    markerNames = markers_arg$MarkerName
+    gene  = as.character(range_arg[,envir$refCol[4]])
+    
+    di = dim(geno_arg)
+    geno = matrix(0, nrow = (di[1]), ncol = di[2])
+    kk = 0
+    for (k in 1:(di[2])) {
+        vec = envir$dosage[match(as.integer(geno_arg[ , k]), envir$dosageRaw)]
+        g0 = sum(vec == 0)
+        g1 = sum(vec == 1)
+        g2 = sum(vec == 2)
+        if (envir$verbose)
+            cat(gene, markerNames[k], g0, g1, g2, "\n")
+
+        if (g0 == di[1] || g1 == di[1] || g2 == di[1])
+            next
+
+        if (g0 < g2) {
+           kk = kk + 1
+           geno[ , kk] = 2 - vec
+        } else {
+           kk = kk + 1
+           geno[ , kk] =     vec
+        }
+    }
+
+    geno = geno[,1:kk]
+
+#   })
+
+    geno
+}
+
 
 Rcpp::sourceCpp("src/getgenotypes.cpp")

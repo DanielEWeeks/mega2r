@@ -72,17 +72,18 @@ ENV = init_famSKATRC(db, verbose = TRUE)
 ENV$famSKATRC_results = ENV$famSKATRC_results[0, ]
 Mega2famSKATRC(gs=1:1, envir=ENV, pheno=3)
 # this sets one of the many arguments for DOfamSKATRC
+# but basically prepares the ENV for the direct use of DOfamSKATRC (below).
 
 \donttest{
 # donttestcheck: try this below instead if there is time
  Mega2famSKATRC(genes=c("CEP104"), envir=ENV, pheno=3 )
 }
 
-# DOfamSKATRC is called internally to Mega2famSKATRC. init_famSKATRC and Mega2famSKATRC need to be
-# called to set up the environment for famSKAT_RC to run.  You should ignore DOfamSKATRC
-# and use Mega2famSKATRC instead
+# DOfamSKATRC is called within Mega2famSKATRC. init_famSKATRC and Mega2famSKATRC need to be
+# called to set up the environment for famSKAT_RC to run.  BUT, you should ignore DOfamSKATRC
+# and use Mega2famSKATRC instead.
 #
-applyFnToRanges(DOfamSKATRC, ENV$refRanges[50:60, ], ENV$refIndices)
+applyFnToRanges(DOfamSKATRC, ENV$refRanges[50:60, ], ENV$refIndices, envir=ENV)
 # this will use all the default argument values for DOfamSKATRC
 
 }

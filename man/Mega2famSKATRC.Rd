@@ -14,14 +14,13 @@ the \emph{DOfamSKATRC} function.}
 The value, "*", means use all the transcripts in the selected Bioconductor database.
 If genes is NULL, the gs range of the internal \emph{refRanges} will be used.}
 
-\item{envir}{'environment' containing SQLite database and other globals}
+\item{envir}{'environment' containing SQLite database and other globals.}
 
-\item{...}{extra arguments that are acceptable for famSKAT_RC.  These are listed with the
+\item{...}{extra arguments that are acceptable to famSKAT_RC.  These are listed with the
 \code{\link{DOfamSKATRC}} function.}
 }
 \value{
-None.
- The data frame with the results is stored in the environment and named \emph{famSKATRC_results},
+The data frame with the results is stored in the environment and named \emph{famSKATRC_results},
  viz. envir$famSKATRC_results
 }
 \description{

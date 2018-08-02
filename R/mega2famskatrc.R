@@ -33,10 +33,10 @@
 #'
 #' @description
 
-#'  This populates the \bold{R} data frames from the specified \bold{Mega2} SQLite database.  It initializes
+#'  This populates the \bold{R} data frames with the specified \bold{Mega2} SQLite database.  It initializes
 #'  the fam(ily) table and makes sure the person entries are unique.  Finally, it generates a kinship matrix
 #'  from the family data.  It also stores a weighting for the common and rare variant that may be used
-#'  later if NULL is specified as a weightin \emph{Mega2famSKATRC}.  The common weighting is the function
+#'  later if NULL is specified as a weight in \emph{Mega2famSKATRC}.  The common weighting is the function
 #'  \emph{dbeta}(maf, 1, 25).  The rare weighting is the function \emph{dbeta}(maf, 0.5, 0.5).
 #'
 #' @param db specifies the path of a \bold{Mega2} SQLite database containing study data.
@@ -86,9 +86,6 @@ init_famSKATRC = function (db = NULL, verbose = FALSE, ...) {
                                      nvariants = numeric(0), start = integer(0), end = integer(0),
                                      stringsAsFactors = FALSE)
 
-    envir$mt1 = c(0x10001, 0x10002, 0x20001, 0x20002, 0)
-    envir$mt2 = c(      0,       1,       1,       2, 0)
-
     sample = nrow(fam)
 #   envir$KIN = kinship(fam$PerPre, fam$Father, fam$Mother)
     envir$KIN = kinship(1:sample, match(fam$Father, fam$PerPre, nomatch=0),
@@ -114,12 +111,12 @@ init_famSKATRC = function (db = NULL, verbose = FALSE, ...) {
 #'  The value, "*", means use all the transcripts in the selected Bioconductor database.
 #'  If genes is NULL, the gs range of the internal \emph{refRanges} will be used.
 #'
-#' @param envir 'environment' containing SQLite database and other globals
+#' @param envir 'environment' containing SQLite database and other globals.
 #'
-#' @param ... extra arguments that are acceptable for famSKAT_RC.  These are listed with the
+#' @param ... extra arguments that are acceptable to famSKAT_RC.  These are listed with the
 #'  \code{\link{DOfamSKATRC}} function.
 #'
-#' @return None.
+#' @return
 #'  The data frame with the results is stored in the environment and named \emph{famSKATRC_results},
 #'  viz. envir$famSKATRC_results
 #'
@@ -234,17 +231,18 @@ Mega2famSKATRC = function (gs = 1:100, genes=NULL, envir = ENV, ...) {
 #' ENV$famSKATRC_results = ENV$famSKATRC_results[0, ]
 #' Mega2famSKATRC(gs=1:1, envir=ENV, pheno=3)
 #' # this sets one of the many arguments for DOfamSKATRC
+#' # but basically prepares the ENV for the direct use of DOfamSKATRC (below).
 #'
 #' \donttest{
 #' # donttestcheck: try this below instead if there is time
 #'  Mega2famSKATRC(genes=c("CEP104"), envir=ENV, pheno=3 )
 #' }
 #'
-#' # DOfamSKATRC is called internally to Mega2famSKATRC. init_famSKATRC and Mega2famSKATRC need to be
-#' # called to set up the environment for famSKAT_RC to run.  You should ignore DOfamSKATRC
-#' # and use Mega2famSKATRC instead
+#' # DOfamSKATRC is called within Mega2famSKATRC. init_famSKATRC and Mega2famSKATRC need to be
+#' # called to set up the environment for famSKAT_RC to run.  BUT, you should ignore DOfamSKATRC
+#' # and use Mega2famSKATRC instead.
 #' #
-#' applyFnToRanges(DOfamSKATRC, ENV$refRanges[50:60, ], ENV$refIndices)
+#' applyFnToRanges(DOfamSKATRC, ENV$refRanges[50:60, ], ENV$refIndices, envir=ENV)
 #' # this will use all the default argument values for DOfamSKATRC
 #'
 #
@@ -254,56 +252,20 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
                        binomialimpute=TRUE, acc=1e-6,
                        maf=.05, phi=c(0, .2, .5, .9) ) {
 
-  if (is.null(range_arg))
+    if (is.null(range_arg))
         stop("DOfamSKATRC: range is not defined.", calls. = FALSE)
+    if (pheno > ncol(envir$phe)) stop("pheno index exceeds phenotype array")
 
-#   tim0 = system.time ({
+    geno = computeDosage(markers_arg, range_arg, envir)
+    nsnps = ncol(geno)
 
-    geno_arg = getgenotypesraw(markers_arg, envir);
-
-    lastp1 = nrow(envir$famSKATRC_results) + 1
-
-    markerNames = markers_arg$MarkerName
-    gene  = as.character(range_arg[,envir$refCol[4]])
-    
-    di = dim(geno_arg)
-    geno = matrix(0, nrow = (di[1]), ncol = di[2])
-    kk = 0
-    for (k in 1:(di[2])) {
-        vec = envir$mt2[match(as.integer(geno_arg[ , k]), envir$mt1)]
-        g0 = sum(vec == 0)
-        g1 = sum(vec == 1)
-        g2 = sum(vec == 2)
-        if (envir$verbose)
-            cat(gene, markerNames[k], g0, g1, g2, "\n")
-
-        if (g0 < g2) {
-           if (g2 < (di[1] - 0) ) {
-               kk = kk + 1
-               geno[ , kk] = 2 - vec
-           }
-        } else if (g0 > g2) {
-           if (g0 < (di[1] - 0) ) {
-               kk = kk + 1
-               geno[ , kk] =     vec
-           }
-        } else {
-               kk = kk + 1
-               geno[ , kk] =     vec
-        }
-    }
-
-    geno = geno[,1:kk]
-    nsnps = kk
-
-    if (kk == 0) return (NULL)
-    if (kk == 1) {
+    if (nsnps == 0) return (NULL)
+    if (nsnps == 1) {
        message("Only 1 marker found in range ",
                range_arg[envir$refCol[4]], ": chr", range_arg[envir$refCol[1]], " ",
                range_arg[envir$refCol[2]], " ", range_arg[envir$refCol[3]])
        return (NULL)
     }
-#   })
 
 #   The code below is 2 to 3 times faster than that above but is all in Rcpp.  The above
 #   code makes it clearer that markers that have no variant are ignored and that the first
@@ -321,7 +283,6 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
 #       message("geno vs genodos")
 #   }
 
-    if (pheno > ncol(envir$phe)) stop("pheno index exceeds phenotype array")
     if (is.null(id)) id = 1:length(envir$fam$PerPre)
     if (is.null(sqrtweights_c)) sqrtweights_c = envir$wuweights_c
     if (is.null(sqrtweights_r)) sqrtweights_r = envir$wuweights_r
@@ -333,13 +294,15 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
         skat = do.call(famSKAT_RC, argn)
     })
 
-    chr   <- as.character(range_arg[,envir$refCol[1]])
-    start <- range_arg[,envir$refCol[2]]
-    end   <- range_arg[,envir$refCol[3]]
+    chr   = as.character(range_arg[,envir$refCol[1]])
+    gene  = as.character(range_arg[,envir$refCol[4]])
+    start = range_arg[,envir$refCol[2]]
+    end   = range_arg[,envir$refCol[3]]
 
     result = c(list(), chr=chr, gene=gene, nvariants=nsnps, start=start, end=end,
-               tim, famSKATRC=skat)
+               tim[1:3], famSKATRC=skat)
   
+    lastp1 = nrow(envir$famSKATRC_results) + 1
     if (lastp1 == 1) {
         envir$famSKATRC_results = do.call(data.frame, c(result, stringsAsFactors = FALSE))
       } else {

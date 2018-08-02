@@ -19,10 +19,10 @@ base pairs, if the default is not desired.}
 "environment" containing data frames from an SQLite database and some computed values.
 }
 \description{
-This populates the \bold{R} data frames from the specified \bold{Mega2} SQLite database.  It initializes
+This populates the \bold{R} data frames with the specified \bold{Mega2} SQLite database.  It initializes
  the fam(ily) table and makes sure the person entries are unique.  Finally, it generates a kinship matrix
  from the family data.  It also stores a weighting for the common and rare variant that may be used
- later if NULL is specified as a weightin \emph{Mega2famSKATRC}.  The common weighting is the function
+ later if NULL is specified as a weight in \emph{Mega2famSKATRC}.  The common weighting is the function
  \emph{dbeta}(maf, 1, 25).  The rare weighting is the function \emph{dbeta}(maf, 0.5, 0.5).
 }
 \note{
