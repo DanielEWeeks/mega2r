@@ -1056,7 +1056,8 @@ computeDosage = function (markers_arg, range_arg, envir) {
         }
     }
 
-    geno = geno[,1:kk]
+    if (kk < di[2])
+        geno = geno[,1:kk]
 
 #   })
 
