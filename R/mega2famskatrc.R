@@ -44,6 +44,10 @@
 #' @param verbose TRUE indicates that diagnostic printouts should be enabled.
 #'  This value is saved in the returned environment.
 #'
+#' @param ALPHA TRUE indicates that two runs of famSKAT_RC  should be enabled.
+#'  One with ALPHA numeric ID's and one with numeric IDs ... this is temporary.
+#'  The default is FALSE.
+#'
 #' @param ... fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
 #'  base pairs, if the default is not desired.
 #'
@@ -67,7 +71,7 @@
 #' ENV = init_famSKATRC(db, verbose = FALSE)
 #' ls(ENV)
 #'
-init_famSKATRC = function (db = NULL, verbose = FALSE, ...) {
+init_famSKATRC = function (db = NULL, verbose = FALSE, ALPHA = FALSE, ...) {
 # id, fullkins, acc
     if (is.null(db))
         stop("You must specify a database argument!\n", call. = FALSE)
@@ -87,9 +91,12 @@ init_famSKATRC = function (db = NULL, verbose = FALSE, ...) {
                                      stringsAsFactors = FALSE)
 
     sample = nrow(fam)
-#   envir$KIN = kinship(fam$PerPre, fam$Father, fam$Mother)
     envir$KIN = kinship(1:sample, match(fam$Father, fam$PerPre, nomatch=0),
                                   match(fam$Mother, fam$PerPre, nomatch=0))
+    envir$ALPHA = ALPHA
+    if (ALPHA)
+        envir$KINL = kinship(fam$PerPre, fam$Father, fam$Mother)
+
     envir$wuweights_r = function(maf) {ifelse(maf > 0, dbeta(maf, 1, 25), 0) }
     envir$wuweights_c = function(maf) {ifelse(maf > 0, dbeta(maf, 0.5, 0.5), 0) }
     return (envir)
@@ -283,7 +290,16 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
 #       message("geno vs genodos")
 #   }
 
-    if (is.null(id)) id = 1:length(envir$fam$PerPre)
+    chr   = as.character(range_arg[,envir$refCol[1]])
+    gene  = as.character(range_arg[,envir$refCol[4]])
+    start = range_arg[,envir$refCol[2]]
+    end   = range_arg[,envir$refCol[3]]
+
+    if (is.null(id)) {
+        id = 1:length(envir$fam$PerPre)
+        if (envir$ALPHA)
+            idL = envir$fam$PerPre
+    }
     if (is.null(sqrtweights_c)) sqrtweights_c = envir$wuweights_c
     if (is.null(sqrtweights_r)) sqrtweights_r = envir$wuweights_r
     argn = list(PHENO=envir$phe[,pheno], genotypes=geno, id=id, fullkins=envir$KIN, 
@@ -294,13 +310,22 @@ DOfamSKATRC = function(markers_arg, range_arg, envir,
         skat = do.call(famSKAT_RC, argn)
     })
 
-    chr   = as.character(range_arg[,envir$refCol[1]])
-    gene  = as.character(range_arg[,envir$refCol[4]])
-    start = range_arg[,envir$refCol[2]]
-    end   = range_arg[,envir$refCol[3]]
+    if (envir$ALPHA) {
+##
+        argn = list(PHENO=envir$phe[,pheno], genotypes=geno, id=idL, fullkins=envir$KINL, 
+                   covariates=covariates, sqrtweights_c=sqrtweights_c, sqrtweights_r=sqrtweights_r,
+                   binomialimpute=binomialimpute, acc=acc, maf=maf, phi=phi)
 
-    result = c(list(), chr=chr, gene=gene, nvariants=nsnps, start=start, end=end,
-               tim[1:3], famSKATRC=skat)
+        timL = system.time ({
+            skatL = do.call(famSKAT_RC, argn)
+        })
+
+        result = c(list(), chr=chr, gene=gene, nvariants=nsnps, start=start, end=end,
+                   tim[1:3], famSKATRC=skat, timL[1:3], skatL=skatL)
+##
+    } else
+        result = c(list(), chr=chr, gene=gene, nvariants=nsnps, start=start, end=end,
+                   tim[1:3], famSKATRC=skat)
   
     lastp1 = nrow(envir$famSKATRC_results) + 1
     if (lastp1 == 1) {
