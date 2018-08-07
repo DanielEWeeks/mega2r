@@ -65,18 +65,19 @@
 #' ls(ENV)
 #'
 init_SKAT = function (db = NULL, verbose = FALSE, allMarkers = FALSE, ...) {
-
+##browser()
     if (is.null(db))
         stop("You must specify a database argument!\n", call. = FALSE)
 
     envir = dbmega2_import(db, verbose = verbose, ...)
 
     fam = mkfam(envir = envir)
+##-
     fam = fam[fam$trait != 0, ]
     setfam(fam, envir = envir)  # also updates unified_genotype_table
 
     envir$phe  = mkphenotype(envir)
-
+##+ envir$phe[envir$phe == 0] = NA
     envir$SKAT_results = data.frame(chr = character(0), gene = character(0),
                                      nvariants = numeric(0), start = integer(0), end = integer(0),
                                      skat = numeric(0),

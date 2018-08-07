@@ -31,9 +31,7 @@
 #' load Mega2 SQLite database and perform initialization for pedgene usage
 #'
 #' @description
-#'  This populates the \bold{R} data frames from the specified \bold{Mega2} SQLite database.  It then
-#'  prunes the samples to only include members that have a definite case or control
-#'  status.  Undefined samples are ignored; this is necessary for CRAN \code{pedgene}.
+#'  This populates the \bold{R} data frames from the specified \bold{Mega2} SQLite database.
 #'
 #' @param db specifies the path of a \bold{Mega2} SQLite database containing study data.
 #'

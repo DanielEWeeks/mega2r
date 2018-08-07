@@ -4,13 +4,17 @@
 \alias{init_famSKATRC}
 \title{load Mega2 SQLite database and perform initialization for famSKATRC usage}
 \usage{
-init_famSKATRC(db = NULL, verbose = FALSE, ...)
+init_famSKATRC(db = NULL, verbose = FALSE, ALPHA = FALSE, ...)
 }
 \arguments{
 \item{db}{specifies the path of a \bold{Mega2} SQLite database containing study data.}
 
 \item{verbose}{TRUE indicates that diagnostic printouts should be enabled.
 This value is saved in the returned environment.}
+
+\item{ALPHA}{TRUE indicates that two runs of famSKAT_RC  should be enabled.
+One with ALPHA numeric ID's and one with numeric IDs ... this is temporary.
+The default is FALSE.}
 
 \item{...}{fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
 base pairs, if the default is not desired.}
