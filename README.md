@@ -18,16 +18,16 @@ To obtain the stable release version, please go to
 
 ## Contact ##
 
-Daniel E. Weeks, Ph.D.
-Professor of Human Genetics and Biostatistics 
-Department of Human Genetics 
-University of Pittsburgh 
-Public Health 3119 
-130 DeSoto Street 
-Pittsburgh, PA 15261 
-USA 
+Daniel E. Weeks, Ph.D.  
+Professor of Human Genetics and Biostatistics   
+Department of Human Genetics   
+University of Pittsburgh   
+Public Health 3119   
+130 DeSoto Street   
+Pittsburgh, PA 15261   
+USA   
 
-Work: 1 412 624 5388
-Email: weeks@pitt.edu
-Web site: https://watson.hgen.pitt.edu
-Twitter: @StatGenDan
+Work: 1 412 624 5388  
+Email: weeks@pitt.edu  
+Web site: https://watson.hgen.pitt.edu  
+Twitter: @StatGenDan  
