@@ -731,6 +731,48 @@ Bioconductor database, will match and be processed.
     applyFnToGenes(show, chrs_arg=c(24, 26))
 ```
 
+The example "show" function that we were using does not compute any statistics; it just shows
+the data that are available to analyze.  The two functions below, "show2" and "show3", compute a
+fisher exact test for trait vs marker and a chisq test of the same data.  Hopefully, the code with
+comments is easy to understand.
+
+```{r,showstat,eval=TRUE}
+show.stat = function(m, r, e, fn) {
+      print(r) 
+# collect genotypes for the set of markers "m"
+      mm = getgenotypes(m, envir=e) 
+# apply xxx.test of trait vs marker (accumulating samples)
+      pv = apply(mm, 2, fn)
+      names(pv) = m$MarkerName
+      print(pv)
+}
+
+show2 = function(m, r, e) {
+    f = function(x) {
+          tryCatch(fisher.test(table(e$fam$trait, x)),
+                   error = function(e) {list(p.value = NA)}) $p.value }
+
+    show.stat(m, r, e, f)
+}
+
+show3 = function(m, r, e) {
+    f = function(x) {
+          tryCatch(chisq.test(table(e$fam$trait, x)),
+                   error = function(e) {list(p.value = NA)}) $p.value }
+
+    show.stat(m, r, e, f)
+}
+```
+
+Try running
+```{r,xshow2,eval=TRUE}
+    applyFnToGenes(show2, genes_arg = c("CEP104"))
+```
+or
+```{r,xshow3,eval=TRUE}
+    applyFnToGenes(show3, genes_arg = c("CEP104"))
+```
+
 ## 5.4 Iterating through the Genotypes
 
 The callback functions described above will need the genotype information for the 
