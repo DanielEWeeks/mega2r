@@ -4,8 +4,7 @@
 \alias{Mega2GenABELtst}
 \title{compare two gwaa.data-class objects}
 \usage{
-Mega2GenABELtst(mega_ = mega, gwaa_ = srdta, full = TRUE,
-  envir = ENV)
+Mega2GenABELtst(mega_ = mega, gwaa_ = srdta, full = TRUE, envir = ENV)
 }
 \arguments{
 \item{mega_}{name of first gwaa.data-class object}

@@ -38,6 +38,8 @@
 #' @param verbose TRUE indicates that diagnostic printouts should be enabled.
 #'  This value is saved in the returned environment.
 #'
+#' @param traitname Name of the affection status trait to use to set the case/control status; default value = "default".
+#'
 #' @param ... fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
 #'  base pairs, if the default is not desired.
 #'
@@ -53,21 +55,21 @@
 #'
 #'  It also initializes the dataframe \emph{envir$pedgene_results} to zero rows.
 #'
-#' @seealso \code{\link{DOpedgene}}, \code{\link{Mega2pedgene}}
+#' @seealso \code{\link{DOpedgene}}, \code{\link{Mega2pedgene}, \code{\link{mkfam}}}
 #'
 #' @examples
 #' db = system.file("exdata", "seqsimm.db", package="Mega2R")
-#' ENV = init_pedgene(db)
+#' ENV = init_pedgene(db, traitname = "default")
 #' ls(ENV)
 #'
-init_pedgene = function (db = NULL, verbose = FALSE, ...) {
+init_pedgene = function (db = NULL, verbose = FALSE, traitname = "default", ...) {
 
     if (is.null(db))
         stop("You must specify a database argument!\n", call. = FALSE)
 
     envir = dbmega2_import(db, verbose = verbose, ...)
 
-    fam = mkfam(envir = envir)
+    fam = mkfam(envir = envir, traitname = traitname)
 #   fam = fam[fam$trait != 0, ]  # b,c vs a
 #   vs
     fam$trantrait = NA
@@ -196,7 +198,7 @@ DOpedgene = function(markers_arg, range_arg, envir = ENV) {
         stop("DOpedgene: range is not defined.", calls. = FALSE)
 
     geno_arg = getgenotypesraw(markers_arg, envir);
-    
+
     markerNames = markers_arg$MarkerName
     gene  = as.character(range_arg[,envir$refCol[4]])
 

@@ -4,13 +4,15 @@
 \alias{init_pedgene}
 \title{load Mega2 SQLite database and perform initialization for pedgene usage}
 \usage{
-init_pedgene(db = NULL, verbose = FALSE, ...)
+init_pedgene(db = NULL, verbose = FALSE, traitname = "default", ...)
 }
 \arguments{
 \item{db}{specifies the path of a \bold{Mega2} SQLite database containing study data.}
 
 \item{verbose}{TRUE indicates that diagnostic printouts should be enabled.
 This value is saved in the returned environment.}
+
+\item{traitname}{Name of the affection status trait to use to set the case/control status; default value = "default".}
 
 \item{...}{fed to \emph{dbmega2_import()}; should be bpPosMap= to select from the maps of
 base pairs, if the default is not desired.}
@@ -30,10 +32,10 @@ This populates the \bold{R} data frames from the specified \bold{Mega2} SQLite d
 }
 \examples{
 db = system.file("exdata", "seqsimm.db", package="Mega2R")
-ENV = init_pedgene(db)
+ENV = init_pedgene(db, traitname = "default")
 ls(ENV)
 
 }
 \seealso{
-\code{\link{DOpedgene}}, \code{\link{Mega2pedgene}}
+\code{\link{DOpedgene}}, \code{\link{Mega2pedgene}, \code{\link{mkfam}}}
 }
