@@ -37,5 +37,5 @@ ls(ENV)
 
 }
 \seealso{
-\code{\link{DOpedgene}}, \code{\link{Mega2pedgene}, \code{\link{mkfam}}}
+\code{\link{DOpedgene}}, \code{\link{Mega2pedgene}}, \code{\link{mkfam}}
 }
