@@ -1513,7 +1513,7 @@ into a database that are not directly accepted by GenABEL. But any
 Mega2 database that can be read into R, can be transformed to GenABEL
 following this example using *seqsimr.db*.
 
-GenABEL (http://www.genabel.org/) can process PLINK .tped/.tfam files with the function
+GenABEL can process PLINK .tped/.tfam files with the function
 `convert.snp.tped` to create a GenABEL "raw" file.
 Then the "raw" file and a generated phenotype
 file can be processed by the function, `load.gwaa.data`, to yield a gwaa.data-class
