@@ -55,7 +55,7 @@
 #'
 #'  It also initializes the dataframe \emph{envir$pedgene_results} to zero rows.
 #'
-#' @seealso \code{\link{DOpedgene}}, \code{\link{Mega2pedgene}, \code{\link{mkfam}}}
+#' @seealso \code{\link{DOpedgene}}, \code{\link{Mega2pedgene}}, \code{\link{mkfam}}
 #'
 #' @examples
 #' db = system.file("exdata", "seqsimm.db", package="Mega2R")
