@@ -1,6 +1,6 @@
 Package: Mega2R
 Version: 1.0.6
-Date: 2019-06-01
+Date: 2020-05-12
 Title: Accessing and Processing a 'Mega2' Genetic Database  
 Description: Uses as input genetic data that have been reformatted and
      stored in a 'SQLite' database; this database is initially created
@@ -32,6 +32,7 @@ Depends: R (>= 3.5.0),
          gdsfmt
 License: GPL-2
 LinkingTo: Rcpp
+biocViews:
 Imports:
     AnnotationDbi,
     DBI,
@@ -47,6 +48,6 @@ Suggests:
     TxDb.Hsapiens.UCSC.hg19.knownGene,
     org.Hs.eg.db
 NeedsCompilation: yes
-RoxygenNote: 6.1.0
+RoxygenNote: 7.1.0
 LazyData: true
 VignetteBuilder: knitr
