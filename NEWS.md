@@ -1,4 +1,4 @@
-# Version 1.0.8 (2020-09-25)
+# Version 1.0.8 (2020-09-28)
 
 -- Fixed bare returns without parentheses.
 
