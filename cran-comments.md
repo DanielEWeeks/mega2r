@@ -37,11 +37,12 @@ ftp> quit
 
 ## Test environment
 * OS X 11.6, R devel version (2021-11-28 r81257) -- "Unsuffered Consequences"
+* Platform: x86_64-w64-mingw32 (64-bit) using R Under development (unstable) (2021-12-03 r81290)
  
 ## R CMD check results
-On OS X, there were no ERRORs or WARNINGs.
+On both OS X and WinBuilder, there were no ERRORs or WARNINGs.
 
-There is one NOTE, which has been addressed in this update:
+There was one NOTE, which has been addressed in this update:
 
 * checking CRAN incoming feasibility ... NOTE
 Maintainer: ‘Daniel E. Weeks <weeks@pitt.edu>’
