@@ -1,3 +1,16 @@
+In this update, '\docType{package}' was replaced with "_PACKAGE" as now required.
+
+- using R version 4.3.2 (2023-10-31)
+- using platform: aarch64-apple-darwin20 (64-bit)
+Status: OK
+
+* using R Under development (unstable) (2023-10-30 r85440)
+* using platform: aarch64-apple-darwin20
+Status: OK
+R CMD check succeeded
+
+-------
+
 ## Previous CRAN removal
 
 Does not use Suggests: TxDb.Hsapiens.UCSC.hg19.knownGene conditionally.
