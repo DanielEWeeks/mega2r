@@ -44,5 +44,5 @@ gn
 
 }
 \seealso{
-\code{\link{gdsfmt}}
+\code{\link[gdsfmt]{gdsfmt}}
 }

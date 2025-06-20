@@ -64,9 +64,9 @@ append_genotype_c=F
 #' @importFrom gdsfmt createfn.gds openfn.gds closefn.gds cleanup.gds
 #' @importFrom gdsfmt add.gdsn addfolder.gdsn compression.gdsn
 #' @importFrom gdsfmt index.gdsn read.gdsn write.gdsn append.gdsn
-#' @importFrom gdsfmt put.attr.gdsn get.attr.gdsn 
+#' @importFrom gdsfmt put.attr.gdsn get.attr.gdsn
 #'
-#' @seealso \code{\link{gdsfmt}}
+#' @seealso \code{\link[gdsfmt]{gdsfmt}}
 #'
 #' @examples
 #' db = system.file("exdata", "seqsimm.db", package="Mega2R")
@@ -85,7 +85,7 @@ Mega2gdsfmt = function(filename = "test.gds", markers = NULL, snp.order = FALSE,
     if (SeqArray)
         Mega2gdsfmtSeq(filename, markers, snp.order, envir)
     else
-        Mega2gdsfmtSNP(filename, markers, snp.order, envir)      
+        Mega2gdsfmtSNP(filename, markers, snp.order, envir)
 }
 
 Mega2gdsfmtSeq = function(filename, markers, snp.order, envir) {
@@ -150,7 +150,7 @@ Mega2gdsfmtSeq = function(filename, markers, snp.order, envir) {
     peif = add.gdsn(genf, "extra.index", valdim=c(3,0), compress=COMPRESSION, storage="int32")
     pext = add.gdsn(genf, "extra", valdim=c(0), compress=COMPRESSION, storage="bit1")
 ####
-    
+
     annf  = addfolder.gdsn(g, "annotation")
     ann_s = add.gdsn(annf, "id", markers$MarkerName, compress=COMPRESSION)
     ann_q = add.gdsn(annf, "qual", rep(100.0, nsnp), compress=COMPRESSION, storage="float32")
@@ -158,7 +158,7 @@ Mega2gdsfmtSeq = function(filename, markers, snp.order, envir) {
     ann_ff = add.gdsn(annf, "filter", filter, compress=COMPRESSION, storage="int32")
     inf   = addfolder.gdsn(annf, "info")
     form  = addfolder.gdsn(annf, "format")
-        
+
     samf  = addfolder.gdsn(g, "sample.annotation")
     sam_f = add.gdsn(samf, "family", envir$fam$PedPre, compress=COMPRESSION)
 
@@ -172,7 +172,7 @@ Mega2gdsfmtSeq = function(filename, markers, snp.order, envir) {
 
         cleanup.gds(filename)
     }
-    
+
 # }))
 
     openfn.gds(filename)
@@ -226,7 +226,7 @@ Mega2gdsfmtSNP = function(filename, markers, snp.order, envir) {
         vdim = c(nsam, nsnp)
         sampleFirst(genf, markers, "genotype", vdim, envir)
     }
-    
+
     df = data.frame(sample.id = envir$fam$PerPre,
                     family.id = envir$fam$PedPre,
                     father.id = envir$fam$Father,
@@ -245,12 +245,12 @@ Mega2gdsfmtSNP = function(filename, markers, snp.order, envir) {
         ggen = index.gdsn(g, "genotype")
         compression.gdsn(ggen, compress=COMPRESSION)
         closefn.gds(g)
-    
+
         cleanup.gds(filename)
     }
 
 # }))
-    
+
     openfn.gds(filename)
 }
 
@@ -329,20 +329,20 @@ snpFirst = function(gds, markers, genotype, vdim, envir) {
 }
 
 ## ALL
-# 12.857   0.767  13.711 
-# 12.896   0.766  13.863 
+# 12.857   0.767  13.711
+# 12.896   0.766  13.863
 ## APPEND_GENOTYPE_A
-#  5.640   0.520   6.203 
-#  5.601   0.527   6.179 
+#  5.640   0.520   6.203
+#  5.601   0.527   6.179
 ## APPEND_GENOTYPE_B
-#  6.609   0.537   7.161 
-#  6.624   0.542   7.181 
-## APPEND_GENOTYPE_C  
-#  6.884   0.507   7.420 
-#  6.899   0.508   7.427 
+#  6.609   0.537   7.161
+#  6.624   0.542   7.181
+## APPEND_GENOTYPE_C
+#  6.884   0.507   7.420
+#  6.899   0.508   7.427
 ## X0
-#  3.213   0.389   3.608 
-#  3.469   0.418   3.892 
+#  3.213   0.389   3.608
+#  3.469   0.418   3.892
 
 seqsampleBlock = function(markers, r, envir) {
 
@@ -554,7 +554,7 @@ mkAlleles = function(markers = NULL, separator = "/", envir = ENV) {
 #'
 #' @param envir 'environment' containing SQLite database and other globals
 #'
-#' @return 
+#' @return
 #'   string vector of alleles with separator
 #'
 #' @keywords internal

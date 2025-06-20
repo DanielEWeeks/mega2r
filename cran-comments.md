@@ -1,3 +1,33 @@
+Our Mega2R package was archived on 2025-06-17 as issues were not corrected
+in time.
+
+The problematic issue was identified as follows:
+
+NOTE
+  Found the following Rd file(s) with Rd \link{} targets missing package
+  anchors:
+    Mega2gdsfmt.Rd: gdsfmt
+  Please provide package anchors for all Rd \link{} targets not in the
+  package itself and the base packages.
+
+To resolve that, in this update, this line in mega2gdsfmt.R 
+
+```
+#' @seealso \code{\link{gdsfmt}}
+```
+
+was updated to
+
+```
+#' @seealso \code{\link[gdsfmt]{gdsfmt}}
+```
+
+This should ensure that the link to the gdsfmt package works correctly.
+
+R CMD Checks have succeeded on both the latest R version and the development version. 
+ 
+----
+
 In this update, '\docType{package}' was replaced with "_PACKAGE" as now required.
 
 - using R version 4.3.2 (2023-10-31)

@@ -1,6 +1,6 @@
 Package: Mega2R
-Version: 1.1.0
-Date: 2023-12-21
+Version: 1.2.0
+Date: 2025-06-20
 Title: Accessing and Processing a 'Mega2' Genetic Database  
 Description: Uses as input genetic data that have been reformatted and
      stored in a 'SQLite' database; this database is initially created
@@ -22,7 +22,7 @@ Description: Uses as input genetic data that have been reformatted and
      to convert the data frames into CoreArray Genomic Data Structure
      (GDS) format.
 Authors@R: c(person(c("Robert","V."), "Baron", email = "rvb5@pitt.edu",  role = c("aut")),
-             person(c("Daniel","E."), "Weeks",    email = "weeks@pitt.edu", role = c("aut","cre")),
+             person(c("Daniel","E."), "Weeks",    email = "weeks@pitt.edu", role = c("aut","cre"), comment = c(ORCID = "0000-0001-9410-7228")),
              person("","University of Pittsburgh",role=c("cph")))
 URL: https://watson.hgen.pitt.edu/mega2/mega2r/
 BugReports: https://groups.google.com/forum/#!forum/mega2-users
@@ -48,5 +48,5 @@ Suggests:
     TxDb.Hsapiens.UCSC.hg19.knownGene,
     org.Hs.eg.db
 NeedsCompilation: yes
-RoxygenNote: 7.2.3
+RoxygenNote: 7.3.2
 VignetteBuilder: knitr
